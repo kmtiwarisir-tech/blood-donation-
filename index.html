@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LifeLink - Blood Donation</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #ffe6e6;
+            text-align: center;
+        }
+
+        h1 { color: red; }
+
+        .hero img {
+            width: 180px;
+            margin: 10px;
+        }
+
+        .info-box {
+            background: white;
+            margin: 20px;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        form {
+            background: white;
+            padding: 20px;
+            margin: 20px auto;
+            width: 320px;
+            border-radius: 10px;
+        }
+
+        input, select, button {
+            margin: 8px;
+            padding: 10px;
+            width: 90%;
+        }
+
+        .card {
+            background: white;
+            margin: 10px;
+            padding: 10px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🩸 LifeLink</h1>
+<p>Donate Blood, Save Lives</p>
+
+<div class="hero">
+    <img src="https://cdn.pixabay.com/photo/2013/07/13/10/07/blood-156067_1280.png">
+</div>
+
+<div class="info-box">
+    <h2>आपकी मदद कितनी बड़ी है?</h2>
+    <p>🩸 एक बार रक्तदान = 3 लोगों की जान बचा सकता है</p>
+</div>
+
+<h2>Donor Registration</h2>
+
+<form id="donorForm">
+    <input type="text" id="name" placeholder="Name" required>
+    <input type="number" id="age" placeholder="Age (18+)" required>
+
+    <select id="blood">
+        <option>A+</option>
+        <option>B+</option>
+        <option>O+</option>
+        <option>AB+</option>
+    </select>
+
+    <input type="text" id="mobile" placeholder="Mobile" required>
+    <input type="text" id="location" placeholder="City" required>
+    <input type="text" id="disease" placeholder="Disease (optional)">
+
+    <button type="submit">Register</button>
+</form>
+
+<h2>Donor List</h2>
+<div id="list"></div>
+
+<!-- 🔥 Firebase (MODULAR VERSION) -->
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+// 👉 🔴 यहां अपना Firebase config paste करो
+const firebaseConfig = {
+  apiKey: "PASTE_HERE",
+  authDomain: "PASTE_HERE",
+  databaseURL: "PASTE_HERE",
+  projectId: "PASTE_HERE",
+  storageBucket: "PASTE_HERE",
+  messagingSenderId: "PASTE_HERE",
+  appId: "PASTE_HERE"
+};
+
+// Init
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// Form submit
+document.getElementById("donorForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    let donor = {
+        name: document.getElementById("name").value,
+        age: document.getElementById("age").value,
+        blood: document.getElementById("blood").value,
+        mobile: document.getElementById("mobile").value,
+        location: document.getElementById("location").value,
+        disease: document.getElementById("disease").value
+    };
+
+    if(donor.age < 18){
+        alert("Only 18+ can donate!");
+        return;
+    }
+
+    push(ref(db, "donors"), donor);
+
+    document.getElementById("donorForm").reset();
+});
+
+// Show data realtime
+onValue(ref(db, "donors"), (snapshot) => {
+    let list = document.getElementById("list");
+    list.innerHTML = "";
+
+    snapshot.forEach(child => {
+        let d = child.val();
+
+        list.innerHTML += `
+            <div class="card">
+                <b>${d.name}</b> (${d.age})<br>
+                Blood: ${d.blood}<br>
+                📍 ${d.location}<br>
+                📞 ${d.mobile}<br>
+                Disease: ${d.disease || "None"}
+            </div>
+        `;
+    });
+});
+
+</script>
+
+</body>
+</html>
